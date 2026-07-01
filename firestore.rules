@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Anyone can read submissions (photo wall is public)
+    // Anyone can create — but cannot edit or delete
+    match /submissions/{id} {
+      allow read:   if true;
+      allow create: if request.resource.data.nickname is string
+                    && request.resource.data.nickname.size() <= 30
+                    && request.resource.data.selfieUrl is string;
+      allow update, delete: if false;
+    }
+
+    // Stats doc: anyone can read, only increment allowed (not overwrite)
+    match /meta/stats {
+      allow read: if true;
+      allow write: if false; // only server-side via Admin SDK or functions
+    }
+  }
+}
